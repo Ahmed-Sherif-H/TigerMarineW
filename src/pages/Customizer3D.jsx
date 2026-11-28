@@ -141,6 +141,102 @@ function finishColorableMaterial(mat) {
   mat.envMapIntensity = 0.28;
 }
 
+function makeGeomFromPacked(positions, normals) {
+  const geom = new THREE.BufferGeometry();
+  geom.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  if (normals.length) geom.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
+  else geom.computeVertexNormals();
+  return geom;
+}
+
+function splitMeshByBowX(mesh, bowStart) {
+  const src = mesh.geometry.index ? mesh.geometry.toNonIndexed() : mesh.geometry;
+  const pos = src.getAttribute('position');
+  const nrm = src.getAttribute('normal');
+  if (!pos) return null;
+  mesh.updateWorldMatrix(true, false);
+  const v0 = new THREE.Vector3();
+  const v1 = new THREE.Vector3();
+  const v2 = new THREE.Vector3();
+  const w0 = new THREE.Vector3();
+  const w1 = new THREE.Vector3();
+  const w2 = new THREE.Vector3();
+  const n0 = new THREE.Vector3();
+  const n1 = new THREE.Vector3();
+  const n2 = new THREE.Vector3();
+  const bowP = [];
+  const restP = [];
+  const bowN = [];
+  const restN = [];
+  for (let i = 0; i < pos.count; i += 3) {
+    v0.fromBufferAttribute(pos, i);
+    v1.fromBufferAttribute(pos, i + 1);
+    v2.fromBufferAttribute(pos, i + 2);
+    w0.copy(v0);
+    w1.copy(v1);
+    w2.copy(v2);
+    mesh.localToWorld(w0);
+    mesh.localToWorld(w1);
+    mesh.localToWorld(w2);
+    const toBow = Math.max(w0.x, w1.x, w2.x) >= bowStart;
+    const p = toBow ? bowP : restP;
+    const n = toBow ? bowN : restN;
+    p.push(v0.x, v0.y, v0.z, v1.x, v1.y, v1.z, v2.x, v2.y, v2.z);
+    if (nrm) {
+      n0.fromBufferAttribute(nrm, i);
+      n1.fromBufferAttribute(nrm, i + 1);
+      n2.fromBufferAttribute(nrm, i + 2);
+      n.push(n0.x, n0.y, n0.z, n1.x, n1.y, n1.z, n2.x, n2.y, n2.z);
+    }
+  }
+  return {
+    bowGeom: bowP.length ? makeGeomFromPacked(bowP, bowN) : null,
+    restGeom: restP.length ? makeGeomFromPacked(restP, restN) : null,
+  };
+}
+
+function assignBowFiberglassToTube(model, mapped, boat) {
+  if (!boat.bowAsTube) return;
+  const fiberglass = mapped.fiberglass;
+  if (!fiberglass?.meshes?.length) return;
+  model.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(model);
+  const span = box.max.x - box.min.x;
+  const bowStart = box.max.x - span * (boat.bowTubeFraction || 0.14);
+  if (!mapped.tube) mapped.tube = { mats: [], meshes: [] };
+  const remaining = [];
+  fiberglass.meshes.forEach((mesh) => {
+    const split = splitMeshByBowX(mesh, bowStart);
+    if (!split?.bowGeom) {
+      remaining.push(mesh);
+      return;
+    }
+    const bowMesh = new THREE.Mesh();
+    bowMesh.geometry = split.bowGeom;
+    const sourceMat = Array.isArray(mesh.material) ? mesh.material[0] : mesh.material;
+    const bowMat = sourceMat.clone();
+    bowMat.name = 'tm_tube_bow';
+    finishColorableMaterial(bowMat);
+    bowMesh.material = bowMat;
+    bowMesh.position.copy(mesh.position);
+    bowMesh.quaternion.copy(mesh.quaternion);
+    bowMesh.scale.copy(mesh.scale);
+    bowMesh.castShadow = mesh.castShadow;
+    bowMesh.receiveShadow = mesh.receiveShadow;
+    bowMesh.frustumCulled = mesh.frustumCulled;
+    mesh.parent.add(bowMesh);
+    mapped.tube.mats.push(bowMat);
+    mapped.tube.meshes.push(bowMesh);
+    if (split.restGeom) {
+      mesh.geometry = split.restGeom;
+      remaining.push(mesh);
+    } else {
+      mesh.visible = false;
+    }
+  });
+  fiberglass.meshes = remaining;
+}
+
 export default function Customizer3D({ boat = INFINITY_280_3D }) {
   const { models } = useModels();
   const backModel = boat.resolveBackModel?.(models);
@@ -463,6 +559,8 @@ export default function Customizer3D({ boat = INFINITY_280_3D }) {
           obj.receiveShadow = perf.shadows !== false;
           obj.material = Array.isArray(obj.material) ? nextList : nextList[0];
         });
+
+        assignBowFiberglassToTube(model, mapped, boat);
 
         Object.entries(boat.defaults).forEach(([key, name]) => {
           const hex = getStudioColorHex(name);
