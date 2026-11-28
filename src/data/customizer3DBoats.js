@@ -78,7 +78,22 @@ export const TL650_3D = {
   draft: true,
   noindex: true,
   cloneMaterials: true,
-  partMode: 'hierarchy',
+  partMode: 'material',
+  performance: {
+    logDepth: false,
+    maxPixelRatio: 2,
+    doubleSide: false,
+    frustumCulled: true,
+    shadows: 'parts',
+  },
+  partMatch: {
+    fiberglass: /^tm_fiberglass_/i,
+    deckFloor: /^tm_deckFloor_/i,
+    sideFender: /^tm_sideFender_/i,
+    tubeDecoration: /^tm_tubeDecoration_/i,
+    tube: /^tm_tube_/i,
+    upholestry: /^tm_upholestry_/i,
+  },
   parts: ORIGINAL_PARTS,
   colors: originalColors(),
   defaults: {

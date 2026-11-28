@@ -39,12 +39,19 @@ function ancestorHas(obj, test) {
   return false;
 }
 
+function partFromPrefixedName(name) {
+  const match = String(name || '').match(/^tm_(fiberglass|deckFloor|sideFender|tubeDecoration|tube|upholestry)_/i);
+  return match ? match[1] : null;
+}
+
 function partForMaterialName(name, partMatch = {}) {
   const n = String(name || '').trim();
-  return Object.keys(partMatch).find((key) => partMatch[key].test(n)) || null;
+  return partFromPrefixedName(n) || Object.keys(partMatch).find((key) => partMatch[key].test(n)) || null;
 }
 
 function partForMesh(obj, mat, boat) {
+  const prefixed = partFromPrefixedName(mat?.name);
+  if (prefixed) return prefixed;
   if (boat.partMode === 'hierarchy') {
     const matName = String(mat?.name || '');
     if (ancestorHas(obj, (name) => /^fender$/i.test(name))) return 'sideFender';
@@ -114,9 +121,9 @@ function frameCamera(camera, controls, object) {
   controls.update();
 }
 
-function prepareMaterial(mat) {
+function prepareMaterial(mat, boat) {
   if (!mat) return;
-  mat.side = THREE.DoubleSide;
+  mat.side = boat?.performance?.doubleSide === false ? THREE.FrontSide : THREE.DoubleSide;
   mat.envMapIntensity = 0.42;
   if ('roughness' in mat) mat.roughness = Math.max(Number(mat.roughness) || 0, 0.38);
   if ('metalness' in mat && Number(mat.metalness) > 0.85) mat.metalness = 0.58;
@@ -212,11 +219,12 @@ export default function Customizer3D({ boat = INFINITY_280_3D }) {
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(30, 1, 0.05, 200);
 
+    const perf = boat.performance || {};
     const renderer = new THREE.WebGLRenderer({
       antialias: true,
       alpha: false,
       powerPreference: 'high-performance',
-      logarithmicDepthBuffer: true,
+      logarithmicDepthBuffer: perf.logDepth !== false,
     });
     applyReferenceRenderer(renderer);
     scene.background = new THREE.Color(STUDIO_BACKGROUND);
@@ -251,7 +259,8 @@ export default function Customizer3D({ boat = INFINITY_280_3D }) {
     const fit = () => {
       const w = Math.max(1, host.clientWidth);
       const h = Math.max(1, host.clientHeight);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, w < 1100 ? 1.25 : 1.6));
+      const maxRatio = perf.maxPixelRatio || (w < 1100 ? 1.25 : 1.6);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxRatio));
       renderer.setSize(w, h, false);
       camera.aspect = w / h;
       const side = w >= 1100 ? Math.round(w * 0.24) : 0;
@@ -432,22 +441,24 @@ export default function Customizer3D({ boat = INFINITY_280_3D }) {
             obj.visible = false;
             return;
           }
-          obj.frustumCulled = false;
-          obj.castShadow = true;
-          obj.receiveShadow = true;
+          obj.frustumCulled = Boolean(perf.frustumCulled);
           const list = Array.isArray(obj.material) ? obj.material : [obj.material];
+          let colorable = false;
           const nextList = list.map((mat) => {
             if (!mat) return mat;
-            prepareMaterial(mat);
+            prepareMaterial(mat, boat);
             const part = partForMesh(obj, mat, boat);
             if (!part) return mat;
+            colorable = true;
             const used = boat.cloneMaterials ? clonedFor(mat, part) : mat;
-            if (used !== mat) prepareMaterial(used);
+            if (used !== mat) prepareMaterial(used, boat);
             if (!mapped[part]) mapped[part] = { mats: [], meshes: [] };
             if (!mapped[part].mats.includes(used)) mapped[part].mats.push(used);
             mapped[part].meshes.push(obj);
             return used;
           });
+          obj.castShadow = perf.shadows === 'parts' ? colorable : perf.shadows !== false;
+          obj.receiveShadow = perf.shadows !== false;
           obj.material = Array.isArray(obj.material) ? nextList : nextList[0];
         });
 
@@ -475,7 +486,7 @@ export default function Customizer3D({ boat = INFINITY_280_3D }) {
           studioRef.current.bands = ground.studioShadows;
           applyStudioLook(studioRef.current, lookRef.current);
         }
-        markShadowReady(model);
+        if (perf.shadows !== 'parts' && perf.shadows !== false) markShadowReady(model);
         rig.add(model);
 
         stations.forEach((step) => {
