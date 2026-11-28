@@ -92,6 +92,7 @@ export function resolveCustomizerKey(modelName) {
 }
 
 export const INFINITY_280_CUSTOMIZER_PATH = '/customizer/infinity-280';
+export const TL650_3D_DRAFT_PATH = '/customizer-draft-3d/tl650';
 
 export function is3DCustomizerModel(modelName) {
   return String(modelName || '').replace(/\s+/g, '').toLowerCase() === 'infinity280';

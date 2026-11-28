@@ -20,9 +20,11 @@ import UpcomingModels from './pages/UpcomingModels';
 import ModelCustomizer from './pages/ModelCustomizer';
 import DraftCustomizer from './pages/DraftCustomizer';
 import AdminDashboard from './pages/AdminDashboard';
+import { TL650_3D } from './data/customizer3DBoats';
+import './styles/index.css';
 
 const Customizer3DTest = lazy(() => import('./pages/Customizer3DTest'));
-import './styles/index.css';
+const Customizer3D = lazy(() => import('./pages/Customizer3D'));
 import { AuthProvider } from './context/AuthContext';
 import ProtectedRoute from './components/ProtectedRoute';
 import Login from './pages/Login';
@@ -33,6 +35,7 @@ function AppShell() {
     /\/models\/[^/]+\/customize$/.test(pathname) ||
     /^\/customizer-draft\//.test(pathname) ||
     pathname === '/customizer-draft-3d' ||
+    pathname.startsWith('/customizer-draft-3d/') ||
     pathname === '/customizer-3d-test' ||
     pathname === '/customizer/infinity-280';
 
@@ -55,6 +58,14 @@ function AppShell() {
               element={
                 <Suspense fallback={null}>
                   <Customizer3DTest />
+                </Suspense>
+              }
+            />
+            <Route
+              path="/customizer-draft-3d/tl650"
+              element={
+                <Suspense fallback={null}>
+                  <Customizer3D boat={TL650_3D} />
                 </Suspense>
               }
             />

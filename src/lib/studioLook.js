@@ -24,9 +24,9 @@ export const DEFAULT_STUDIO_LOOK = {
   fillIntensity: 0.7,
 };
 
-export function loadStudioLook() {
+export function loadStudioLook(key = STORAGE_KEY) {
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
+    const raw = window.localStorage.getItem(key);
     if (!raw) return { ...DEFAULT_STUDIO_LOOK };
     return { ...DEFAULT_STUDIO_LOOK, ...JSON.parse(raw) };
   } catch {
@@ -34,8 +34,8 @@ export function loadStudioLook() {
   }
 }
 
-export function saveStudioLook(look) {
-  window.localStorage.setItem(STORAGE_KEY, JSON.stringify(look));
+export function saveStudioLook(look, key = STORAGE_KEY) {
+  window.localStorage.setItem(key, JSON.stringify(look));
 }
 
 export function sunPositionFromLook(look) {

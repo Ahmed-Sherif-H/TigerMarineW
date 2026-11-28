@@ -6,8 +6,11 @@ const CIRCLE_MIN = 56;
 const CIRCLE_MAX = 70;
 
 const HUD_LABELS = {
-  deckFloor: 'Floor',
+  deckFloor: 'Deck Floor',
   fiberglass: 'Fiberglass',
+  sideFender: 'Side Fender',
+  tube: 'Tube',
+  tubeDecoration: 'Tube Decoration',
   upholestry: 'Upholstery',
 };
 
@@ -115,6 +118,8 @@ export default function Customizer3DHud({
   onGoTo,
   hint,
   stacked = false,
+  callouts = CALL_OUTS,
+  labels = HUD_LABELS,
 }) {
   const rootRef = useRef(null);
   const [box, setBox] = useState({ w: 0, h: 0 });
@@ -146,11 +151,11 @@ export default function Customizer3DHud({
           </p>
         )}
         <div className="grid grid-cols-1 gap-2.5">
-          {CALL_OUTS.map((slot) => {
+          {callouts.map((slot) => {
             const color = selectedColors[slot.key];
             const hex = getStudioColorHex(color);
             const colors = visibleColors(availableColors[slot.key] || []);
-            const label = HUD_LABELS[slot.key];
+            const label = labels[slot.key] || HUD_LABELS[slot.key];
             const isActive = partKey === slot.key;
             return (
               <div
@@ -232,7 +237,7 @@ export default function Customizer3DHud({
         </p>
       )}
       {w > 0 &&
-        CALL_OUTS.map((slot) => {
+        callouts.map((slot) => {
           const circleX = slot.left * w;
           const circleY = slot.top * h;
           const isRight = slot.side === 'right';
@@ -250,7 +255,7 @@ export default function Customizer3DHud({
                 partKey={slot.key}
                 color={selectedColors[slot.key]}
                 colors={visibleColors(availableColors[slot.key] || [])}
-                label={HUD_LABELS[slot.key]}
+                label={labels[slot.key] || HUD_LABELS[slot.key]}
                 active={partKey === slot.key}
                 circle={circle}
                 align={slot.side}

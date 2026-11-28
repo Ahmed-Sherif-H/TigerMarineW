@@ -36,5 +36,6 @@ Thumbs.db
 # Added automatically by exclude-large-files.ps1
 public/glb-test/*
 !public/glb-test/test-web.glb
+!public/glb-test/tl650-web.glb
 
 
