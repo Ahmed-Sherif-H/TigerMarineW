@@ -54,9 +54,11 @@ function partForMesh(obj, mat, boat) {
   if (prefixed) return prefixed;
   if (boat.partMode === 'hierarchy') {
     const matName = String(mat?.name || '');
+    if (ancestorHas(obj, (name) => /inflation|valve|diaphragm|b16549/i.test(name))) return null;
     if (ancestorHas(obj, (name) => /^fender$/i.test(name))) return 'sideFender';
     if (ancestorHas(obj, (name) => /^tube$/i.test(name))) {
-      if (/ligth\s*gray|light\s*gray|decoration|accent/i.test(matName)) return 'tubeDecoration';
+      if (/ligth\s*gray|light\s*gray/i.test(matName)) return 'tube';
+      if (/black plastic/i.test(matName)) return 'tubeDecoration';
       return 'tube';
     }
     if (ancestorHas(obj, (name) => /upholst/i.test(name)) || /cushion/i.test(matName)) return 'upholestry';
