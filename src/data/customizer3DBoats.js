@@ -72,7 +72,7 @@ export const TL650_3D = {
   id: 'tl650',
   title: 'TopLine 650',
   subtitle: 'Draft · Customize your boat',
-  modelUrl: '/glb-test/tl650-web.glb?v=7',
+  modelUrl: '/glb-test/tl650-web.glb?v=8',
   missingMessage: 'The TopLine 650 3D model could not be found. Please refresh and try again.',
   lookStorageKey: 'tm-tl650-studio-look-v1',
   draft: true,
