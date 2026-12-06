@@ -79,8 +79,7 @@ export const TL650_3D = {
   noindex: true,
   cloneMaterials: true,
   partMode: 'material',
-  bowAsTube: true,
-  bowTubeFraction: 0.14,
+  bowAsTube: false,
   performance: {
     logDepth: false,
     maxPixelRatio: 2,
