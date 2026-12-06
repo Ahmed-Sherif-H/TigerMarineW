@@ -79,6 +79,7 @@ export const TL650_3D = {
   noindex: true,
   cloneMaterials: true,
   partMode: 'material',
+  modelRotation: [Math.PI, 0, 0],
   bowAsTube: false,
   performance: {
     logDepth: false,

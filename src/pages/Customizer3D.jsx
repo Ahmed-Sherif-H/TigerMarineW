@@ -515,6 +515,11 @@ export default function Customizer3D({ boat = INFINITY_280_3D }) {
       (gltf) => {
         if (disposed) return;
         const model = gltf.scene;
+        const rot = boat.modelRotation;
+        if (Array.isArray(rot) && rot.length) {
+          model.rotation.set(rot[0] || 0, rot[1] || 0, rot[2] || 0);
+          model.updateMatrixWorld(true);
+        }
         const box = new THREE.Box3().setFromObject(model);
         const size = box.getSize(new THREE.Vector3());
         const center = box.getCenter(new THREE.Vector3());
