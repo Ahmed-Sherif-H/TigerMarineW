@@ -92,10 +92,24 @@ export function resolveCustomizerKey(modelName) {
 }
 
 export const INFINITY_280_CUSTOMIZER_PATH = '/customizer/infinity-280';
+export const TL650_3D_CUSTOMIZER_PATH = '/customizer/topline-650';
 export const TL650_3D_DRAFT_PATH = '/customizer-draft-3d/tl650';
 
+const THREE_D_PATHS = {
+  infinity280: INFINITY_280_CUSTOMIZER_PATH,
+  tl650: TL650_3D_CUSTOMIZER_PATH,
+  topline650: TL650_3D_CUSTOMIZER_PATH,
+};
+
+export function get3DCustomizerPath(modelName) {
+  const collapsed = String(modelName || '').replace(/\s+/g, '').toLowerCase();
+  if (THREE_D_PATHS[collapsed]) return THREE_D_PATHS[collapsed];
+  const key = String(resolveCustomizerKey(modelName) || '').replace(/\s+/g, '').toLowerCase();
+  return THREE_D_PATHS[key] || null;
+}
+
 export function is3DCustomizerModel(modelName) {
-  return String(modelName || '').replace(/\s+/g, '').toLowerCase() === 'infinity280';
+  return Boolean(get3DCustomizerPath(modelName));
 }
 
 export function hasCustomizer(modelName) {
@@ -104,9 +118,7 @@ export function hasCustomizer(modelName) {
 
 export function getCustomizerPath(model) {
   if (!model) return null;
-  if (is3DCustomizerModel(model.name)) return INFINITY_280_CUSTOMIZER_PATH;
-  if (getCustomizerFolder(model.name)) return `/models/${model.id}/customize`;
-  return null;
+  return get3DCustomizerPath(model.name) || (getCustomizerFolder(model.name) ? `/models/${model.id}/customize` : null);
 }
 
 export const getCustomizerFolder = (modelName) => {

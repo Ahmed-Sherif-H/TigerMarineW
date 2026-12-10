@@ -1,5 +1,5 @@
 import { getAvailableColors } from './customizerColors';
-import { is3DCustomizerModel, resolveCustomizerKey } from './customizerConfig';
+import { resolveCustomizerKey } from './customizerConfig';
 
 const ORIGINAL_PARTS = ['upholestry', 'tubeDecoration', 'tube', 'fiberglass', 'sideFender', 'deckFloor'];
 
@@ -65,18 +65,19 @@ export const INFINITY_280_3D = {
     { key: 'fiberglass', side: 'right', left: 0.88, top: 0.26 },
     { key: 'deckFloor', side: 'right', left: 0.89, top: 0.62 },
   ],
-  resolveBackModel: (models) => (models || []).find((model) => is3DCustomizerModel(model.name)),
+  resolveBackModel: (models) =>
+    (models || []).find((model) => String(model.name || '').replace(/\s+/g, '').toLowerCase() === 'infinity280'),
 };
 
 export const TL650_3D = {
   id: 'tl650',
   title: 'TopLine 650',
-  subtitle: 'Draft · Customize your boat',
+  subtitle: 'Customize your boat',
   modelUrl: '/glb-test/tl650-web.glb?v=10',
   missingMessage: 'The TopLine 650 3D model could not be found. Please refresh and try again.',
   lookStorageKey: 'tm-tl650-studio-look-v1',
-  draft: true,
-  noindex: true,
+  draft: false,
+  noindex: false,
   cloneMaterials: true,
   partMode: 'material',
   bowAsTube: false,
@@ -118,4 +119,13 @@ export const TL650_3D = {
     (models || []).find((model) => resolveCustomizerKey(model.name) === 'TL650'),
 };
 
+export const TL650_3D_CUSTOMIZER_PATH = '/customizer/topline-650';
 export const TL650_3D_DRAFT_PATH = '/customizer-draft-3d/tl650';
+
+export function get3DCustomizerBoat(modelName) {
+  const collapsed = String(modelName || '').replace(/\s+/g, '').toLowerCase();
+  const key = String(resolveCustomizerKey(modelName) || '').replace(/\s+/g, '').toLowerCase();
+  if (key === 'tl650' || collapsed === 'topline650') return TL650_3D;
+  if (collapsed === 'infinity280') return INFINITY_280_3D;
+  return null;
+}

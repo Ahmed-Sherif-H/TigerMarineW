@@ -37,7 +37,8 @@ function AppShell() {
     pathname === '/customizer-draft-3d' ||
     pathname.startsWith('/customizer-draft-3d/') ||
     pathname === '/customizer-3d-test' ||
-    pathname === '/customizer/infinity-280';
+    pathname === '/customizer/infinity-280' ||
+    pathname === '/customizer/topline-650';
 
   return (
     <>
@@ -62,13 +63,14 @@ function AppShell() {
               }
             />
             <Route
-              path="/customizer-draft-3d/tl650"
+              path="/customizer/topline-650"
               element={
                 <Suspense fallback={null}>
                   <Customizer3D boat={TL650_3D} />
                 </Suspense>
               }
             />
+            <Route path="/customizer-draft-3d/tl650" element={<Navigate to="/customizer/topline-650" replace />} />
             <Route path="/customizer-draft-3d" element={<Navigate to="/customizer/infinity-280" replace />} />
             <Route path="/customizer-3d-test" element={<Navigate to="/customizer/infinity-280" replace />} />
             <Route path="/professional" element={<Professional />} />

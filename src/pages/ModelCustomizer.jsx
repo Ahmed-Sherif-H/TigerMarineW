@@ -4,8 +4,9 @@ import { motion, AnimatePresence } from 'framer-motion';
 import api from '../services/api';
 import { allCategories } from '../data/models';
 import { getCustomizerFolder, getBaseImage, getPartImage, customizerParts, is3DCustomizerModel } from '../data/customizerConfig';
+import { get3DCustomizerBoat } from '../data/customizer3DBoats';
 
-const Customizer3DTest = lazy(() => import('./Customizer3DTest'));
+const Customizer3D = lazy(() => import('./Customizer3D'));
 import { getAvailableColors } from '../data/customizerColors';
 import { getColorHex } from '../data/customizerColorMap';
 import { getModelDisplayName } from '../utils/modelNameUtils';
@@ -351,10 +352,11 @@ const ModelCustomizer = ({ variant = 'studio', draft = false } = {}) => {
     );
   }
 
-  if (finalModel && is3DCustomizerModel(finalModel.name)) {
+  const threeDBoat = finalModel ? get3DCustomizerBoat(finalModel.name) : null;
+  if (threeDBoat) {
     return (
       <Suspense fallback={null}>
-        <Customizer3DTest />
+        <Customizer3D boat={threeDBoat} />
       </Suspense>
     );
   }
