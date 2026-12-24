@@ -7,9 +7,16 @@ const Footer = () => {
   const { categories } = useModels();
   const currentYear = new Date().getFullYear();
   
-  // Get inflatable boats categories
   const inflatableBoats = useMemo(() => {
     return categories.filter(cat => (cat.mainGroup || 'inflatableBoats') === 'inflatableBoats');
+  }, [categories]);
+
+  const infinityCategory = useMemo(() => {
+    return (
+      categories.find((cat) => cat.mainGroup === 'boats') ||
+      categories.find((cat) => String(cat.name || '').toLowerCase().includes('infinity')) ||
+      null
+    );
   }, [categories]);
 
   const footerLinks = {
@@ -102,6 +109,16 @@ const Footer = () => {
                   </Link>
                 </li>
               ))}
+              {infinityCategory && (
+                <li>
+                  <Link
+                    to={`/categories/${infinityCategory.id}`}
+                    className="text-gray-300 hover:text-white transition-colors duration-300 text-sm block"
+                  >
+                    Infinity
+                  </Link>
+                </li>
+              )}
             </ul>
           </div>
 

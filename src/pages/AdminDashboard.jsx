@@ -2126,7 +2126,7 @@ const AdminDashboard = () => {
                         className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all bg-white"
                       >
                         <option value="inflatableBoats">Inflatable Boats</option>
-                        <option value="boats">Boats</option>
+                        <option value="boats">Infinity</option>
                       </select>
                       <p className="text-xs text-gray-500 mt-1">Determines which main menu section this category appears in</p>
                     </div>

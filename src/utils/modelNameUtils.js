@@ -58,7 +58,10 @@ const MODEL_NAME_MAP = {
   'MaxLine 38': 'MaxLine 38',
   
   // Infinity
-  'Infinity 280': 'Infinity 280'
+  'Infinity 280': 'Infinity 280',
+  'Infinity 350': 'Infinity 350',
+  Infinity280: 'Infinity 280',
+  Infinity350: 'Infinity 350',
 };
 
 /**

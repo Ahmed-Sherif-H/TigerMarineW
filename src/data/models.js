@@ -1023,6 +1023,7 @@ export const allCategories = [
     name: "Infinity",
     description: "The Infinity series - premium rigid boats",
     shortDescription: "Infinity collection",
+    mainGroup: "boats",
     color: "#ef4444",
     // Image automatically synced from imageConfig.js
     models: [

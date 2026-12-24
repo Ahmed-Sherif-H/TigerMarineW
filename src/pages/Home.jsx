@@ -18,14 +18,16 @@ const Home = () => {
   const [events, setEvents] = useState([]);
   const [loadingEvents, setLoadingEvents] = useState(true);
   
-  // Get boats models (models whose category has mainGroup = 'boats')
-  // Sort them in descending order by number (950 → 650)
-  const boatsModels = useMemo(() => {
-    const boatsCategoryIds = categories
-      .filter(cat => cat.mainGroup === 'boats')
-      .map(cat => cat.id);
+  const infinityModels = useMemo(() => {
+    const infinityCategoryIds = categories
+      .filter(
+        (cat) =>
+          cat.mainGroup === 'boats' || String(cat.name || '').toLowerCase().includes('infinity')
+      )
+      .map((cat) => Number(cat.id));
     const filteredModels = models.filter(
-      (model) => boatsCategoryIds.includes(model.categoryId) && isPublicCatalogModel(model)
+      (model) =>
+        infinityCategoryIds.includes(Number(model.categoryId)) && isPublicCatalogModel(model)
     );
     return sortModelsByNumberDesc(filteredModels);
   }, [categories, models]);
@@ -418,14 +420,14 @@ const Home = () => {
                   </div>
                 )}
 
-                {/* Boats Section - Show models directly, not categories */}
-                {boatsModels.length > 0 && (
+                {/* Infinity Section - Show models directly, not categories */}
+                {infinityModels.length > 0 && (
                   <div>
                     <h3 className="text-2xl md:text-3xl font-light text-midnight-slate mb-6 text-center">
-                      Boats
+                      Infinity
                     </h3>
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                      {boatsModels.map((model, index) => (
+                      {infinityModels.map((model, index) => (
                         <ModelCard key={model.id} model={model} index={index} />
                       ))}
                     </div>

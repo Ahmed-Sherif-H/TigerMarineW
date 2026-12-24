@@ -38,8 +38,11 @@ export const modelImageFolders = {
   'OP750': 'Open750',
   'OP650': 'Open650',
   
-  // Rigid Boats
+  // Infinity
   'Infinity 280': 'Infinity280',
+  'Infinity 350': 'Infinity350',
+  Infinity280: 'Infinity280',
+  Infinity350: 'Infinity350',
   
   // Add new models here:
   // 'NewModel': 'NewModelFolder',
@@ -63,6 +66,9 @@ export const sideMenuImages = {
   'OP750': 'Open-750.webp',
   'OP650': 'Open-650.webp',
   'Infinity 280': 'Infinity-280.webp',
+  'Infinity 350': 'Infinity-350.webp',
+  Infinity280: 'Infinity-280.webp',
+  Infinity350: 'Infinity-350.webp',
   
   // Add new models here:
   // 'NewModel': 'NewModel-sideMenu.png',
@@ -107,13 +113,17 @@ export const categoryHeroImages = {
  * @returns {string} - The folder path (e.g., "/images/TopLine950/")
  */
 export const getModelImageFolder = (modelName) => {
-  const folderName = modelImageFolders[modelName];
+  const folderName =
+    modelImageFolders[modelName] ||
+    Object.keys(modelImageFolders).find((key) => key.toLowerCase() === String(modelName || '').toLowerCase()) ||
+    (/infinity\s*\d+/i.test(modelName || '') ? String(modelName).replace(/\s+/g, '') : null);
   if (!folderName) {
     console.warn(`No folder mapping found for model: ${modelName}. Add it to imageConfig.js`);
     return '/images/'; // Fallback
   }
+  const resolvedFolder = modelImageFolders[folderName] || folderName;
   // URL encode the folder path to handle spaces and special characters
-  const encodedFolder = folderName.split('/').map(part => encodeURIComponent(part)).join('/');
+  const encodedFolder = resolvedFolder.split('/').map(part => encodeURIComponent(part)).join('/');
   return `/images/${encodedFolder}/`;
 };
 
@@ -123,7 +133,13 @@ export const getModelImageFolder = (modelName) => {
  * @returns {string} - The side menu image path
  */
 export const getSideMenuImage = (modelName) => {
-  const imageName = sideMenuImages[modelName] || 'sideMenu-NoBG.png';
+  const mapped =
+    sideMenuImages[modelName] ||
+    sideMenuImages[
+      Object.keys(sideMenuImages).find((key) => key.toLowerCase() === String(modelName || '').toLowerCase())
+    ];
+  const infinityMatch = String(modelName || '').match(/infinity\s*(\d+)/i);
+  const imageName = mapped || (infinityMatch ? `Infinity-${infinityMatch[1]}.webp` : 'sideMenu-NoBG.png');
   return `/images/SideMenu/${imageName}`;
 };
 

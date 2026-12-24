@@ -506,7 +506,10 @@ class ApiService {
         'OP750': 'Open750',
         'OP650': 'Open650',
         'ML38': 'MaxLine 38',
-        'Infinity 280': 'Infinity 280'
+        'Infinity 280': 'Infinity 280',
+        'Infinity 350': 'Infinity 350',
+        Infinity280: 'Infinity 280',
+        Infinity350: 'Infinity 350',
       };
       mappedModelName = MODEL_FOLDER_MAP[modelName] || modelName;
       if (mappedModelName !== modelName && import.meta.env.DEV) {

@@ -2,7 +2,7 @@ import { useState, useMemo, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useModels } from '../context/ModelsContext';
-import { getModelDisplayName } from '../utils/modelNameUtils';
+import { getModelDisplayName, sortModelsByNumberDesc } from '../utils/modelNameUtils';
 import { isPublicCatalogModel } from '../utils/modelVisibility';
 import { getSideMenuImage } from '../data/imageHelpers';
 
@@ -31,22 +31,34 @@ const Navbar = () => {
     return categories.filter(cat => (cat.mainGroup || 'inflatableBoats') === 'inflatableBoats');
   }, [categories]);
   
-  // Get models that belong to "Boats" mainGroup (models whose category has mainGroup = 'boats')
-  const boatsModels = useMemo(() => {
-    const boatsCategoryIds = categories
-      .filter(cat => cat.mainGroup === 'boats')
-      .map(cat => cat.id);
-    return models.filter(
-      (model) => boatsCategoryIds.includes(model.categoryId) && isPublicCatalogModel(model)
+  const infinityCategory = useMemo(() => {
+    return (
+      categories.find((cat) => cat.mainGroup === 'boats') ||
+      categories.find((cat) => String(cat.name || '').toLowerCase().includes('infinity')) ||
+      null
     );
-  }, [categories, models]);
+  }, [categories]);
+
+  const infinityModels = useMemo(() => {
+    if (!infinityCategory) return [];
+    return sortModelsByNumberDesc(
+      models.filter(
+        (model) => Number(model.categoryId) === Number(infinityCategory.id) && isPublicCatalogModel(model)
+      )
+    );
+  }, [infinityCategory, models]);
 
   const location = useLocation();
 
   const menuItems = [
     { name: 'Home', path: '/' },
     { name: 'Inflatable Boats', path: '/categories', hasSubmenu: true, submenuType: 'inflatable' },
-    { name: 'Boats', path: '/categories', hasSubmenu: true, submenuType: 'boats' },
+    {
+      name: 'Infinity',
+      path: infinityCategory ? `/categories/${infinityCategory.id}` : '/categories',
+      hasSubmenu: true,
+      submenuType: 'infinity',
+    },
     { name: 'Upcoming Models', path: '/models/upcoming' },
     { name: 'Boat Shows', path: '/boat-shows' },
     { name: 'Dealers', path: '/dealers' },
@@ -168,12 +180,25 @@ const Navbar = () => {
                       >
                         {item.hasSubmenu ? (
                           <div className="relative">
-                            <div className="text-base font-medium text-black mb-3 cursor-pointer flex items-center hover:text-gray-600 transition-colors duration-300 p-2 rounded">
-                              <span>{item.name}</span>
-                              <svg className="w-4 h-4 ml-2 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                              </svg>
-                            </div>
+                            {item.submenuType === 'infinity' ? (
+                              <Link
+                                to={item.path}
+                                onClick={closeMenu}
+                                className="text-base font-medium text-black mb-3 cursor-pointer flex items-center hover:text-gray-600 transition-colors duration-300 p-2 rounded"
+                              >
+                                <span>{item.name}</span>
+                                <svg className="w-4 h-4 ml-2 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                                </svg>
+                              </Link>
+                            ) : (
+                              <div className="text-base font-medium text-black mb-3 cursor-pointer flex items-center hover:text-gray-600 transition-colors duration-300 p-2 rounded">
+                                <span>{item.name}</span>
+                                <svg className="w-4 h-4 ml-2 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                                </svg>
+                              </div>
+                            )}
                             
                             {/* Categories Submenu */}
                             <div className="space-y-1 ml-4">
@@ -205,7 +230,7 @@ const Navbar = () => {
                                   </motion.div>
                                 </Link>
                               ))}
-                              {item.submenuType === 'boats' && boatsModels.map((model) => (
+                              {item.submenuType === 'infinity' && infinityModels.map((model) => (
                                 <Link
                                   key={model.id}
                                   to={`/models/${model.id}`}
