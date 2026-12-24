@@ -1052,6 +1052,21 @@ export const allCategories = [
           "Safety equipment",
           "Storage compartments"
         ]
+      },
+      {
+        name: "Infinity 350",
+        description: "Draft Infinity 350 page. Replace this text, specs, and images in the admin dashboard.",
+        shortDescription: "Draft — content to be uploaded",
+        imageFile: "740PL.jpg",
+        heroImageFile: "740-12.jpg",
+        specs: {
+          length: "TBD",
+          beam: "TBD",
+          capacity: "TBD"
+        },
+        features: [
+          "Replace standard features in admin"
+        ]
       }
     ]
   })
